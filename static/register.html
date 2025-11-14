@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Hidden Job Board</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #e74c3c;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .skills-input {
+            position: relative;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            min-height: 40px;
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .skill-tag button {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .skill-tag button:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .location-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .location-chip {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .location-chip:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .location-chip.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Join the Hidden Job Board</h1>
+            <p>Get personalized job matches delivered daily</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <form id="registrationForm">
+            <!-- Basic Information -->
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" name="name" required placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address <span class="required">*</span></label>
+                <input type="email" name="email" required placeholder="john.doe@university.edu">
+                <div class="help-text">We'll send your daily job matches here</div>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number (for WhatsApp notifications)</label>
+                <input type="tel" name="phone" placeholder="+1234567890">
+                <div class="help-text">Optional: Include country code (e.g., +1 for US)</div>
+            </div>
+
+            <!-- Academic Information -->
+            <div class="form-group">
+                <label>University/College <span class="required">*</span></label>
+                <input type="text" name="university" required placeholder="Massachusetts Institute of Technology">
+            </div>
+
+            <div class="form-group">
+                <label>Major <span class="required">*</span></label>
+                <input type="text" name="major" required placeholder="Computer Science">
+            </div>
+
+            <div class="form-group">
+                <label>Graduation Year <span class="required">*</span></label>
+                <select name="graduation_year" required>
+                    <option value="">Select Year</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>GPA (optional)</label>
+                <input type="number" name="gpa" step="0.01" min="0" max="4" placeholder="3.8">
+                <div class="help-text">On a 4.0 scale</div>
+            </div>
+
+            <!-- Skills -->
+            <div class="form-group">
+                <label>Skills <span class="required">*</span></label>
+                <input type="text" id="skillInput" placeholder="Type a skill and press Enter">
+                <div class="help-text">Add your technical and soft skills (e.g., Python, JavaScript, Communication)</div>
+                <div class="skill-tags" id="skillTags"></div>
+                <input type="hidden" name="skills" id="skillsHidden">
+            </div>
+
+            <!-- Job Preferences -->
+            <div class="form-group">
+                <label>Preferred Locations <span class="required">*</span></label>
+                <div class="location-chips" id="locationChips">
+                    <div class="location-chip" data-location="Remote">🌍 Remote</div>
+                    <div class="location-chip" data-location="San Francisco">San Francisco</div>
+                    <div class="location-chip" data-location="New York">New York</div>
+                    <div class="location-chip" data-location="Boston">Boston</div>
+                    <div class="location-chip" data-location="Seattle">Seattle</div>
+                    <div class="location-chip" data-location="Austin">Austin</div>
+                    <div class="location-chip" data-location="Los Angeles">Los Angeles</div>
+                    <div class="location-chip" data-location="Chicago">Chicago</div>
+                </div>
+                <input type="text" name="custom_location" placeholder="Or type a custom location" style="margin-top: 10px;">
+                <input type="hidden" name="preferred_locations" id="locationsHidden">
+            </div>
+
+            <div class="form-group">
+                <label>Preferred Job Types <span class="required">*</span></label>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="job_type" value="Full-time" id="fulltime">
+                        <label for="fulltime" style="margin: 0;">Full-time</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="job_type" value="Internship" id="internship">
+                        <label for="internship" style="margin: 0;">Internship</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="job_type" value="Part-time" id="parttime">
+                        <label for="parttime" style="margin: 0;">Part-time</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="job_type" value="Contract" id="contract">
+                        <label for="contract" style="margin: 0;">Contract</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Minimum Salary Expectation (optional)</label>
+                <input type="number" name="minimum_salary" placeholder="80000" step="1000">
+                <div class="help-text">Annual salary in USD</div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="form-group">
+                <label>Resume Summary / About You</label>
+                <textarea name="resume_text" placeholder="Tell us about your experience, projects, and what makes you unique..."></textarea>
+                <div class="help-text">This helps our AI match you with better jobs</div>
+            </div>
+
+            <div class="form-group">
+                <label>Work Experience (optional)</label>
+                <textarea name="experience" placeholder="Previous internships, part-time work, or relevant experience..."></textarea>
+            </div>
+
+            <!-- Notification Preferences -->
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" name="notification_email" id="notif_email" checked>
+                    <label for="notif_email" style="margin: 0;">📧 Send me email notifications</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" name="notification_whatsapp" id="notif_whatsapp">
+                    <label for="notif_whatsapp" style="margin: 0;">📱 Send me WhatsApp notifications</label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                🚀 Register & Start Getting Jobs
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // Skills Management
+        const skills = new Set();
+        const skillInput = document.getElementById('skillInput');
+        const skillTags = document.getElementById('skillTags');
+        const skillsHidden = document.getElementById('skillsHidden');
+
+        skillInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const skill = skillInput.value.trim();
+                if (skill && !skills.has(skill)) {
+                    skills.add(skill);
+                    updateSkillTags();
+                    skillInput.value = '';
+                }
+            }
+        });
+
+        function updateSkillTags() {
+            skillTags.innerHTML = '';
+            skills.forEach(skill => {
+                const tag = document.createElement('div');
+                tag.className = 'skill-tag';
+                tag.innerHTML = `
+                    ${skill}
+                    <button type="button" onclick="removeSkill('${skill}')">×</button>
+                `;
+                skillTags.appendChild(tag);
+            });
+            skillsHidden.value = JSON.stringify(Array.from(skills));
+            updateProgress();
+        }
+
+        function removeSkill(skill) {
+            skills.delete(skill);
+            updateSkillTags();
+        }
+
+        // Location Management
+        const selectedLocations = new Set();
+        const locationChips = document.querySelectorAll('.location-chip');
+        const locationsHidden = document.getElementById('locationsHidden');
+
+        locationChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const location = chip.dataset.location;
+                if (selectedLocations.has(location)) {
+                    selectedLocations.delete(location);
+                    chip.classList.remove('selected');
+                } else {
+                    selectedLocations.add(location);
+                    chip.classList.add('selected');
+                }
+                locationsHidden.value = JSON.stringify(Array.from(selectedLocations));
+                updateProgress();
+            });
+        });
+
+        // Custom location
+        document.querySelector('input[name="custom_location"]').addEventListener('change', (e) => {
+            if (e.target.value.trim()) {
+                selectedLocations.add(e.target.value.trim());
+                locationsHidden.value = JSON.stringify(Array.from(selectedLocations));
+            }
+        });
+
+        // Progress Bar
+        function updateProgress() {
+            const form = document.getElementById('registrationForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            let filled = 0;
+            
+            requiredFields.forEach(field => {
+                if (field.value.trim() !== '') filled++;
+            });
+
+            // Check skills and locations
+            if (skills.size > 0) filled++;
+            if (selectedLocations.size > 0) filled++;
+
+            const progress = (filled / (requiredFields.length + 2)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('message');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Registering...';
+
+            // Collect form data
+            const formData = new FormData(e.target);
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone') || null,
+                university: formData.get('university'),
+                major: formData.get('major'),
+                graduation_year: parseInt(formData.get('graduation_year')),
+                gpa: formData.get('gpa') ? parseFloat(formData.get('gpa')) : null,
+                skills: Array.from(skills),
+                preferred_locations: Array.from(selectedLocations),
+                preferred_job_types: Array.from(formData.getAll('job_type')),
+                minimum_salary: formData.get('minimum_salary') ? parseInt(formData.get('minimum_salary')) : null,
+                resume_text: formData.get('resume_text') || null,
+                experience: formData.get('experience') || null,
+                notification_email: formData.get('notification_email') === 'on',
+                notification_whatsapp: formData.get('notification_whatsapp') === 'on'
+            };
+
+            try {
+                // Change this URL to your API endpoint
+                const response = await fetch('http://localhost:8000/students/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = '✅ Success! You\'re registered. Check your email for job matches soon!';
+                    messageDiv.style.display = 'block';
+                    e.target.reset();
+                    skills.clear();
+                    selectedLocations.clear();
+                    updateSkillTags();
+                    locationChips.forEach(chip => chip.classList.remove('selected'));
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Registration failed');
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '❌ Error: ' + error.message;
+                messageDiv.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Register & Start Getting Jobs';
+            }
+        });
+
+        // Update progress on input
+        document.querySelectorAll('input, select, textarea').forEach(field => {
+            field.addEventListener('input', updateProgress);
+            field.addEventListener('change', updateProgress);
+        });
+
+        // Initial progress
+        updateProgress();
+    </script>
+</body>
+</html>
+

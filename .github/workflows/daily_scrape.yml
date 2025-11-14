@@ -1,0 +1,46 @@
+name: Daily Job Scraping
+
+on:
+  schedule:
+    # Runs at 8 AM UTC every day
+    - cron: '0 8 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  scrape-and-match:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+    
+    - name: Initialize database
+      run: |
+        python -c "from database import init_db; init_db()"
+        python init_companies.py
+    
+    - name: Run AI Scraper
+      env:
+        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      run: |
+        python gemini_scraper.py --auto
+    
+    - name: Match Jobs to Students
+      run: |
+        python run_pipeline.py --match-only
+    
+    - name: Upload database
+      uses: actions/upload-artifact@v3
+      with:
+        name: database
+        path: jobs.db
+

@@ -1,0 +1,16 @@
+[Unit]
+Description=Job Scraper API Service
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/Users/YOUR_USERNAME/Downloads/MCP learn
+Environment="GEMINI_API_KEY=your-key-here"
+ExecStart=/usr/bin/python3 /Users/YOUR_USERNAME/Downloads/MCP learn/api.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
